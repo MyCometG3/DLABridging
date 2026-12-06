@@ -153,9 +153,9 @@ NOTE: This framework is under development.
 - Ref: "Documentation/Bundle Resources/Entitlements/Hardened Runtime/Disable Library Validation Entitlement" from Apple Developer Documentation.
 
 #### Development environment
-- macOS 26.5.1 Tahoe
-- Xcode 26.5
-- Swift 6.3.2
+- macOS 27.2.1
+- Xcode 27.2
+- Swift 6.4.2
 
 #### License
 - The MIT License
