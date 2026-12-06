@@ -705,9 +705,10 @@ CGColorSpaceRef createColorSpaceForPixelBuffer(CVPixelBufferRef pixelBuffer, BOO
         if (cs) {
             CGColorSpaceRetain(cs); // owned
         } else {
-            CFDictionaryRef dict = CVBufferGetAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
+            CFDictionaryRef dict = CVBufferCopyAttachments(pixelBuffer, kCVAttachmentMode_ShouldPropagate);
             if (dict) {
                 cs = CVImageBufferCreateColorSpaceFromAttachments(dict); // owned
+                CFRelease(dict);
             }
         }
         if (!cs) {
