@@ -475,7 +475,8 @@ enum _BMDDeckLinkFrameMetadataID {
 
     bmdDeckLinkFrameMetadataColorspace                           = /* 'cspc' */ 0x63737063,	// Colorspace of video frame (see BMDColorspace)
     bmdDeckLinkFrameMetadataHDRElectroOpticalTransferFunc        = /* 'eotf' */ 0x656F7466,	// EOTF in range 0-7 as per CEA 861.3
-    bmdDeckLinkFrameMetadataRTPTimestamp                         = /* 'rtpt' */ 0x72747074,	// RTP timestamp
+    bmdDeckLinkFrameMetadataInputRTPTimestamp                    = /* 'rtpt' */ 0x72747074,	// Rolling 32-bit 90kHz counter locked to PTP clock sampled at start of the input frame on ST2110 devices - valid during/after the IDeckLinkInputCallback::VideoInputFrameArrived callback.
+    bmdDeckLinkFrameMetadataOutputRTPTimestamp                   = /* 'rtpo' */ 0x7274706F,	// Rolling 32-bit 90kHz counter locked to PTP clock sampled at start of the output frame on ST2110 devices - valid during/after the IDeckLinkVideoOutputCallback::ScheduledFrameCompleted callback.
 
     /* Dolby Vision only - Bytes */
 
@@ -607,6 +608,7 @@ enum _BMDDeckLinkAttributeID {
     BMDDeckLinkHANCRequiresInputFilterConfiguration              = /* 'hrif' */ 0x68726966,
     BMDDeckLinkSupportsHANCOutput                                = /* 'dsho' */ 0x6473686F,
     BMDDeckLinkSupportsHANCInput                                 = /* 'dshi' */ 0x64736869,
+    BMDDeckLinkSupportsRec2020Keying                             = /* 'kr20' */ 0x6B723230,
 
     /* Integers */
 
@@ -883,7 +885,7 @@ enum BMDDeckLinkIPFlowSettingID {
 
     /* DeckLink IP Flow Setting Strings */
 
-    bmdDeckLinkIPFlowPeerSDP                                     = /* '2fps' */ 0x32667073	// The peer's SDP. Must not be over 1000 bytes large.
+    bmdDeckLinkIPFlowPeerSDP                                     = /* '2fps' */ 0x32667073	// The peer's SDP. On some devices this must not be over 1000 bytes large - IDeckLinkIPFlowSetting::SetString will return E_INVALIDARG if it is.
 };
 
 /* Enum BMDNotifications - Events that can be subscribed through IDeckLinkNotification */
