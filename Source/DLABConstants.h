@@ -13,7 +13,7 @@
 /**
  Swift-safe NS_ENUM/NS_OPTIONS definition
  
- NOTE: These constants are converted from DeckLink API "16.0"
+ NOTE: These constants are converted from DeckLink API "16.6"
  NOTE: Basic renaming rules are:
  1. each enum type name BMDtypename => DLABtypename (DeckLink API bridging)
  1a. remove "s" at end of typename
@@ -27,10 +27,10 @@
 /* =================================================================================== */
 
 /*
- Derived from: Blackmagic_DeckLink_SDK_16.0.zip @ 2026/04/02 UTC
+ Derived from: Blackmagic_DeckLink_SDK_16.6.zip @ 2026/11/28
  
- #define BLACKMAGIC_DECKLINK_API_VERSION                    0x10000000
- #define BLACKMAGIC_DECKLINK_API_VERSION_STRING            "16.0"
+ #define BLACKMAGIC_DECKLINK_API_VERSION                    0x10060000
+ #define BLACKMAGIC_DECKLINK_API_VERSION_STRING            "16.6"
  */
 
 /* =================================================================================== */
@@ -355,7 +355,8 @@ typedef NS_ENUM(uint32_t, DLABDeckLinkFrameMetadata)
     
     DLABDeckLinkFrameMetadataColorspace                           = /* 'cspc' */ 0x63737063,    // Colorspace of video frame (see BMDColorspace)
     DLABDeckLinkFrameMetadataHDRElectroOpticalTransferFunc        = /* 'eotf' */ 0x656F7466,    // EOTF in range 0-7 as per CEA 861.3
-    DLABDeckLinkFrameMetadataRTPTimestamp                         = /* 'rtpt' */ 0x72747074,    // RTP timestamp
+    DLABDeckLinkFrameMetadataInputRTPTimestamp                    = /* 'rtpt' */ 0x72747074,    // Rolling 32-bit 90kHz counter locked to PTP clock sampled at start of the input frame on ST2110 devices - valid during/after the IDeckLinkInputCallback::VideoInputFrameArrived callback.
+    DLABDeckLinkFrameMetadataOutputRTPTimestamp                   = /* 'rtpo' */ 0x7274706F,    // Rolling 32-bit 90kHz counter locked to PTP clock sampled at start of the output frame on ST2110 devices - valid during/after the IDeckLinkVideoOutputCallback::ScheduledFrameCompleted callback.
     
     /* Dolby Vision only - Bytes */
     
@@ -375,6 +376,8 @@ typedef NS_ENUM(uint32_t, DLABDeckLinkFrameMetadata)
     DLABDeckLinkFrameMetadataHDRMinDisplayMasteringLuminance      = /* 'hmil' */ 0x686D696C,    // Min display mastering luminance in range 0.0001 cd/m2 - 6.5535 cd/m2
     DLABDeckLinkFrameMetadataHDRMaximumContentLightLevel          = /* 'mcll' */ 0x6D636C6C,    // Maximum Content Light Level in range 1 cd/m2 - 65535 cd/m2
     DLABDeckLinkFrameMetadataHDRMaximumFrameAverageLightLevel     = /* 'fall' */ 0x66616C6C,    // Maximum Frame Average Light Level in range 1 cd/m2 - 65535 cd/m2
+
+    DLABDeckLinkFrameMetadataRTPTimestamp    __deprecated = /* 'rtpt' */ 0x72747074
 };
 
 /* Enum BMDEthernetLinkState - The state of the Ethernet link */
@@ -477,6 +480,7 @@ typedef NS_ENUM(uint32_t, DLABAttribute)
     DLABAttributeHANCRequiresInputFilterConfiguration              = /* 'hrif' */ 0x68726966,
     DLABAttributeSupportsHANCOutput                                = /* 'dsho' */ 0x6473686F,
     DLABAttributeSupportsHANCInput                                 = /* 'dshi' */ 0x64736869,
+    DLABAttributeSupportsRec2020Keying                             = /* 'kr20' */ 0x6B723230,
     
     DLABAttributeDeckLinkHasMonitorOut    NS_SWIFT_NAME(hasMonitorOut) __deprecated = /* 'fmoo' */ 0x666D6F6F,
     
@@ -764,7 +768,7 @@ typedef NS_ENUM(uint32_t, DLABDeckLinkIPFlowSetting)
     
     /* DeckLink IP Flow Setting Strings */
     
-    DLABDeckLinkIPFlowSettingPeerSDP                                     = /* '2fps' */ 0x32667073    // The peer's SDP. Must not be over 1000 bytes large.
+    DLABDeckLinkIPFlowSettingPeerSDP                                     = /* '2fps' */ 0x32667073    // The peer's SDP. On some devices this must not be over 1000 bytes large - IDeckLinkIPFlowSetting::SetString will return E_INVALIDARG if it is.
 };
 
 /* Enum BMDNotifications - Events that can be subscribed through IDeckLinkNotification */
@@ -865,6 +869,10 @@ typedef NS_ENUM(uint32_t, DLABConfiguration)
     DLABConfigurationVANCSourceLine3Mapping                      = /* 'vsl3' */ 0x76736C33,
     DLABConfigurationCapturePassThroughMode                      = /* 'cptm' */ 0x6370746D,
     DLABConfigurationCaptureGroup                                = /* 'cpgr' */ 0x63706772,
+    DLABConfigurationHANCInputFilter1                            = /* 'hif1' */ 0x68696631,
+    DLABConfigurationHANCInputFilter2                            = /* 'hif2' */ 0x68696632,
+    DLABConfigurationHANCInputFilter3                            = /* 'hif3' */ 0x68696633,
+    DLABConfigurationHANCInputFilter4                            = /* 'hif4' */ 0x68696634,
     
     /* Video Input Floats */
     
@@ -1022,12 +1030,12 @@ typedef NS_ENUM(uint32_t, DLABDeckControlEvent)
     
     /* Export-To-Tape events */
     
-    DLABDeckControlEventPrepareForExportEvent                          = /* 'pfee' */ 0x70666565,    // This event is triggered a few frames before reaching the in-point. IDeckLinkInput::StartScheduledPlayback should be called at this point.
+    DLABDeckControlEventPrepareForExportEvent                          = /* 'pfee' */ 0x70666565,    // This event is triggered a few frames before reaching the in-point. IDeckLinkOutput::StartScheduledPlayback should be called at this point.
     DLABDeckControlEventExportCompleteEvent                            = /* 'exce' */ 0x65786365,    // This event is triggered a few frames after reaching the out-point. At this point, it is safe to stop playback. Upon reception of this event the deck's control mode is set back to bmdDeckControlVTRControlMode.
     
     /* Capture events */
     
-    DLABDeckControlEventPrepareForCaptureEvent                         = /* 'pfce' */ 0x70666365,    // This event is triggered a few frames before reaching the in-point. The serial timecode attached to IDeckLinkVideoInputFrames is now valid.
+    DLABDeckControlEventPrepareForCaptureEvent                         = /* 'pfce' */ 0x70666365,    // This event is triggered a few frames before reaching the in-point. The serial timecode attached to IDeckLinkVideoInputFrame objects are now valid.
     DLABDeckControlEventCaptureCompleteEvent                           = /* 'ccev' */ 0x63636576    // This event is triggered a few frames after reaching the out-point. Upon receptio    n of this event the deck's control mode is set back to bmdDeckControlVTRControlMode.
 };
 
