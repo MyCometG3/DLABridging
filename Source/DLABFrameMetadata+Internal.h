@@ -11,6 +11,7 @@
 #import <DLABFrameMetadata.h>
 #import <DLABVersionChecker.h>
 #import <DeckLinkAPI.h>
+#import <DeckLinkAPI_v16_5.h>
 
 #import <DeckLinkAPI_v11_5.h>
 
@@ -33,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
     double _hdrMinDisplayMasteringLuminance;    // bmdDeckLinkFrameMetadataHDRMinDisplayMasteringLuminance
     double _hdrMaximumContentLightLevel;        // bmdDeckLinkFrameMetadataHDRMaximumContentLightLevel
     double _hdrMaximumFrameAverageLightLevel;   // bmdDeckLinkFrameMetadataHDRMaximumFrameAverageLightLevel
+    int64_t _inputRTPTimestamp;                 // bmdDeckLinkFrameMetadataInputRTPTimestamp
 }
 
 - (nullable instancetype) initWithOutputFrame:(IDeckLinkMutableVideoFrame*) frame NS_DESIGNATED_INITIALIZER;
@@ -62,6 +64,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Query and cache metadata
 /// @param ext IDeckLinkVideoFrameMetadataExtensions from input/output video frame
 - (void)readMetadataUsingExtensions:(IDeckLinkVideoFrameMetadataExtensions *)ext;
+
+/// Query and cache input RTP timestamp (independent of HDR metadata flag)
+- (void)readRTPTimestampUsingExtensions:(IDeckLinkVideoFrameMetadataExtensions *)ext;
 
 @end
 

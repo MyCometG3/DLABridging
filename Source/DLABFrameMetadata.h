@@ -100,6 +100,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// @discussion For input: Readonly. -1 if not available.
 @property (nonatomic, assign, readwrite) double hdrMaximumFrameAverageLightLevel;
 
+/// RTP timestamp of input frame (Rolling 32-bit 90kHz counter locked to PTP clock)
+/// @discussion For input: Readonly. -1 if not available.
+/// Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo') is intentionally not exposed:
+/// it is valid only during/after ScheduledFrameCompleted, but DLABDevice currently releases completed frames
+/// and discards BMDOutputFrameCompletionResult with no completion-info delivery API. See _backlogs/DLAB_output_completion_rtp_backlog.md.
+@property (nonatomic, assign, readonly) int64_t inputRTPTimestamp;
+
 @end
 
 NS_ASSUME_NONNULL_END

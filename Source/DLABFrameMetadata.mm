@@ -57,11 +57,6 @@
         // Reset HDRMetadata cache to undefined state
         [self resetMetadata];
         
-        // Verify input frame has HDRMetadata
-        BMDFrameFlags inFlags = frame->GetFlags();
-        bool hasHDRMetadata = (inFlags & bmdFrameContainsHDRMetadata);
-        if (!hasHDRMetadata) return nil;
-        
         // Get MetadataExtensions of input frame
         IDeckLinkVideoFrameMetadataExtensions* ext = NULL;
         HRESULT result = DLABQueryInterfaceAny(frame, &ext,
@@ -71,6 +66,9 @@
             if (ext) ext->Release();
             return nil;
         }
+        
+        // Query and cache RTP timestamp (independent of HDR metadata flag)
+        [self readRTPTimestampUsingExtensions:ext];
         
         // Query and cache HDRMetadata
         [self readMetadataUsingExtensions:ext];
@@ -133,6 +131,9 @@
     if (!( self.hdrMinDisplayMasteringLuminance == object.hdrMinDisplayMasteringLuminance )) return NO;
     if (!( self.hdrMaximumContentLightLevel == object.hdrMaximumContentLightLevel )) return NO;
     if (!( self.hdrMaximumFrameAverageLightLevel == object.hdrMaximumFrameAverageLightLevel )) return NO;
+    
+    // RTP timestamp
+    if (!( self.inputRTPTimestamp == object.inputRTPTimestamp )) return NO;
     
     return YES;
 }
@@ -214,6 +215,9 @@
     _hdrMinDisplayMasteringLuminance = -1.0;
     _hdrMaximumContentLightLevel = -1.0;
     _hdrMaximumFrameAverageLightLevel = -1.0;
+    
+    // Reset RTP timestamp to undefined state
+    _inputRTPTimestamp = -1;
 }
 
 /// Apply metadata cache to output frame
@@ -422,6 +426,29 @@
     if (result != S_OK) *pDouble = -1;
 }
 
+/// Query and cache input RTP timestamp (independent of HDR metadata flag)
+- (void)readRTPTimestampUsingExtensions:(IDeckLinkVideoFrameMetadataExtensions *)ext {
+    NSParameterAssert(ext);
+    
+    // NOTE: Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo', SDK 16.6+) is valid only
+    // during/after ScheduledFrameCompleted. DLABDevice currently releases the frame in scheduledFrameCompleted:result:
+    // and discards BMDOutputFrameCompletionResult, with no completion-info delivery API. Reading output RTP therefore
+    // requires completion callback/API design and is intentionally not implemented here (see _backlogs/DLAB_output_completion_rtp_backlog.md).
+    _inputRTPTimestamp = -1;
+    
+    if ([DLABVersionChecker checkPre1600]) {
+        return;
+    }
+    
+    BMDDeckLinkFrameMetadataID metadataID = bmdDeckLinkFrameMetadataInputRTPTimestamp;
+    if ([DLABVersionChecker checkPre1606]) {
+        metadataID = (BMDDeckLinkFrameMetadataID)bmdDeckLinkFrameMetadataRTPTimestamp_v16_5;
+    }
+    
+    HRESULT result = ext->GetInt(metadataID, &_inputRTPTimestamp);
+    if (result != S_OK) _inputRTPTimestamp = -1;
+}
+
 /* ================================================================================== */
 // MARK: - Public Utility
 /* ================================================================================== */
@@ -443,6 +470,11 @@
             if (ext) ext->Release();
             return NO;
         }
+    }
+    
+    // Query and cache RTP timestamp of input frame (output frame does not support it)
+    if (self.inputFrame) {
+        [self readRTPTimestampUsingExtensions:ext];
     }
     
     // Query and cache HDRMetadata
@@ -716,6 +748,11 @@
 - (void)setHdrMaximumFrameAverageLightLevel:(double)value {
     if (!_outputFrame) return;
     _hdrMaximumFrameAverageLightLevel = MIN(MAX(value, 1.0), 65535.0);
+}
+
+// readonly - inputRTPTimestamp
+- (int64_t)inputRTPTimestamp {
+    return _inputRTPTimestamp;
 }
 
 @end

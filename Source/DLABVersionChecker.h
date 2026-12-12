@@ -32,6 +32,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (BOOL)checkPre1403;   // <= 14.2.1
 + (BOOL)checkPre1503;   // <= 15.2
 + (BOOL)checkPre1600;   // <= 15.3.1
++ (BOOL)checkPre1606;   // <= 16.5
 
 @end
 

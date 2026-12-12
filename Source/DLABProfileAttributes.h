@@ -45,6 +45,13 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSNumber*) supportsExternalKeyingWithError:(NSError * _Nullable * _Nullable)error;
 
 /**
+ Query DLABAttributeSupportsRec2020Keying value of this attributes.
+ @param error Error description if failed.
+ @return value in NSNumber(<BOOL> form.
+ */
+- (nullable NSNumber*) supportsRec2020KeyingWithError:(NSError * _Nullable * _Nullable)error;
+
+/**
  Query DLABAttributeNumberOfSubDevices value of this attributes.
  @param error Error description if failed.
  @return value in NSNumber(<int64_t> form.

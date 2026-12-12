@@ -144,6 +144,19 @@
     }
 }
 
+- (NSNumber*) supportsRec2020KeyingWithError:(NSError**)error
+{
+    NSError* err = nil;
+    NSNumber* boolValue = nil;
+    boolValue = [self boolValueForAttribute:DLABAttributeSupportsRec2020Keying error:&err];
+    if (boolValue && !err) {
+        return boolValue;
+    } else {
+        if (error) *error = err;
+        return nil;
+    }
+}
+
 - (NSNumber*) numberOfSubDevicesWithError:(NSError**)error
 {
     NSError* err = nil;
