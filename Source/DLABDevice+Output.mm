@@ -133,21 +133,60 @@ NS_INLINE BMDAncillaryDataSpace DLABBMDAncillaryDataSpaceFromPublic(DLABAncillar
 // MARK: DLABOutputCallbackDelegate
 /* =================================================================================== */
 
+- (int64_t)outputRTPTimestampForCompletedFrame:(IDeckLinkVideoFrame *)frame
+{
+    NSParameterAssert(frame);
+    
+    if ([DLABVersionChecker checkPre1600]) {
+        return -1;
+    }
+    
+    IDeckLinkVideoFrameMetadataExtensions* extensions = NULL;
+    HRESULT error = DLABQueryInterfaceAny(frame, &extensions,
+                                          IID_IDeckLinkVideoFrameMetadataExtensions,
+                                          IID_IDeckLinkVideoFrameMetadataExtensions_v11_5);
+    if (error || !extensions) {
+        if (extensions) extensions->Release();
+        return -1;
+    }
+    
+    BMDDeckLinkFrameMetadataID metadataID = bmdDeckLinkFrameMetadataOutputRTPTimestamp;
+    if ([DLABVersionChecker checkPre1606]) {
+        metadataID = (BMDDeckLinkFrameMetadataID)bmdDeckLinkFrameMetadataRTPTimestamp_v16_5;
+    }
+    
+    int64_t outputRTPTimestamp = -1;
+    error = extensions->GetInt(metadataID, &outputRTPTimestamp);
+    extensions->Release();
+    if (error) {
+        return -1;
+    }
+    return outputRTPTimestamp;
+}
+
 - (void)scheduledFrameCompleted:(IDeckLinkVideoFrame *)frame
                          result:(BMDOutputFrameCompletionResult)result
 {
     NSParameterAssert(frame);
     
-    // TODO eval BMDOutputFrameCompletionResult here
-    // TODO eval GetFrameCompletionReferenceTimestamp() here
+    DLABOutputFrameCompletionResult completionHandlerResult = (DLABOutputFrameCompletionResult)result;
+    OutputFrameCompletionHandler outputHandler = self.outputFrameCompletionHandler;
+    int64_t outputRTPTimestamp = -1;
+    if (outputHandler) {
+        // Read output RTP before returning the frame to the pool.
+        outputRTPTimestamp = [self outputRTPTimestampForCompletedFrame:frame];
+    }
     
     // free output frame
     [self.outputVideoFramePool releaseFrame:(IDeckLinkMutableVideoFrame *)frame];
     
-    // delegate can schedule next frame here
+    // Notify on delegate queue, then let the delegate schedule the next frame.
     __weak typeof(self) wself = self;
     id<DLABOutputPlaybackDelegate> delegate = self.outputDelegate;
     [self delegate_async:^{
+        if (outputHandler) {
+            outputHandler(completionHandlerResult, outputRTPTimestamp);
+        }
         [delegate renderVideoFrameOfDevice:wself]; // async
     }];
 }

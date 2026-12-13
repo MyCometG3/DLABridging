@@ -368,7 +368,7 @@ NS_ASSUME_NONNULL_BEGIN
  This block is called in sync on delegate queue. You should update frame metadata for output frame immediately.
  
  - output: This block is called prior to outputVideoFrame is scheduled
- - Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo') is valid only during/after ScheduledFrameCompleted and is not available in this pre-schedule callback; DLABFrameMetadata does not expose it (see _backlogs/DLAB_output_completion_rtp_backlog.md).
+ - Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo') is valid only during/after ScheduledFrameCompleted and is not available in this pre-schedule callback. Use outputFrameCompletionHandler to receive outputRTPTimestamp after completion.
  
  @param timingInfo TimingInfo of Output Video Frame
  @param frameMetadata The FrameMetadata for output frame to be embeded.
@@ -391,6 +391,20 @@ typedef BOOL (^OutputFrameMetadataHandler) (CMSampleTimingInfo timingInfo,
  */
 typedef void (^InputFrameMetadataHandler) (CMSampleTimingInfo timingInfo,
                                            DLABFrameMetadata* frameMetadata);
+
+/**
+ Output frame completion callback block.
+
+ Called asynchronously on delegate queue after the completed frame has been returned to the internal frame pool.
+ - result: DeckLink output frame completion result (`DLABOutputFrameCompletionResult`; raw cast, unknown future values are passed through).
+ - outputRTPTimestamp: Output RTP timestamp. -1 if unavailable.
+   - SDK 16.6+: bmdDeckLinkFrameMetadataOutputRTPTimestamp ('rtpo')
+   - SDK 16.0-16.5: legacy bmdDeckLinkFrameMetadataRTPTimestamp ('rtpt') on completion path (valid when the frame was not rescheduled; per DeckLinkAPI_v16_5.h)
+   - SDK <16.0: unavailable
+ Handler runs on delegate queue (not the DeckLink callback thread). Keep work short to avoid delaying subsequent delegate callbacks.
+ */
+typedef void (^OutputFrameCompletionHandler)(DLABOutputFrameCompletionResult result,
+                                             int64_t outputRTPTimestamp);
 
 NS_ASSUME_NONNULL_END
 
@@ -661,9 +675,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  Experimental output frame metadata support: Caller should populate FrameMetadataHandler block for output.
- This is called before scheduling; output RTP timestamp ('rtpo', valid during/after ScheduledFrameCompleted) is not available here and is not exposed by DLABFrameMetadata.
+ This is called before scheduling; output RTP timestamp ('rtpo', valid during/after ScheduledFrameCompleted) is not available here. Use outputFrameCompletionHandler to receive outputRTPTimestamp after completion.
  */
 @property (nonatomic, copy, nullable) OutputFrameMetadataHandler outputFrameMetadataHandler;
+
+/**
+ Experimental output frame completion support: called when ScheduledFrameCompleted is received.
+ The handler runs asynchronously on delegate queue after the completed frame has been returned to the internal frame pool.
+ This is different from outputFrameMetadataHandler (pre-schedule).
+ */
+@property (nonatomic, copy, nullable) OutputFrameCompletionHandler outputFrameCompletionHandler;
 
 /* =================================================================================== */
 // MARK: (Public) - Debug vImageCopyBuffer support (experimental)

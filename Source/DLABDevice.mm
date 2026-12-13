@@ -519,6 +519,7 @@ const char* kDelegateQueue = "DLABDevice.delegateQueue";
 
 @synthesize inputFrameMetadataHandler = _inputFrameMetadataHandler;
 @synthesize outputFrameMetadataHandler = _outputFrameMetadataHandler;
+@synthesize outputFrameCompletionHandler = _outputFrameCompletionHandler;
 
 @synthesize debugUsevImageCopyBuffer = _debugUsevImageCopyBuffer;
 @synthesize debugCalcPixelSizeFast = _debugCalcPixelSizeFast;

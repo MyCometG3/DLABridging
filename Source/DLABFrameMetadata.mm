@@ -431,9 +431,9 @@
     NSParameterAssert(ext);
     
     // NOTE: Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo', SDK 16.6+) is valid only
-    // during/after ScheduledFrameCompleted. DLABDevice currently releases the frame in scheduledFrameCompleted:result:
-    // and discards BMDOutputFrameCompletionResult, with no completion-info delivery API. Reading output RTP therefore
-    // requires completion callback/API design and is intentionally not implemented here (see _backlogs/DLAB_output_completion_rtp_backlog.md).
+    // during/after ScheduledFrameCompleted. DLABDevice does not expose it on DLABFrameMetadata; use
+    // DLABDevice.outputFrameCompletionHandler to receive BMDOutputFrameCompletionResult and outputRTPTimestamp
+    // after ScheduledFrameCompleted.
     _inputRTPTimestamp = -1;
     
     if ([DLABVersionChecker checkPre1600]) {
