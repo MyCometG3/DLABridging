@@ -292,6 +292,12 @@ const char* kDelegateQueue = "DLABDevice.delegateQueue";
     error = _deckLinkProfileAttributes->GetFlag(BMDDeckLinkSupportsHDRMetadata,
                                                 &newSupportsHDRMetadata);
     if (!error) _supportHDRMetadata = newSupportsHDRMetadata;
+    
+    _supportRec2020Keying = false;
+    bool newSupportsRec2020Keying = false;
+    error = _deckLinkProfileAttributes->GetFlag(BMDDeckLinkSupportsRec2020Keying,
+                                                &newSupportsRec2020Keying);
+    if (!error) _supportRec2020Keying = newSupportsRec2020Keying;
 }
 
 - (void) shutdown
@@ -481,6 +487,7 @@ const char* kDelegateQueue = "DLABDevice.delegateQueue";
 @synthesize supportKeying = _supportKeying;
 @synthesize supportInputFormatDetection = _supportInputFormatDetection;
 @synthesize supportHDRMetadata = _supportHDRMetadata;
+@synthesize supportRec2020Keying = _supportRec2020Keying;
 
 // MARK: -
 

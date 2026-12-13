@@ -505,6 +505,11 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (nonatomic, assign, readonly) BOOL supportHDRMetadata;
 
+/**
+ Device's DLABAttributeSupportsRec2020Keying value.
+ */
+@property (nonatomic, assign, readonly) BOOL supportRec2020Keying;
+
 // Ready while video enabled
 
 /**
