@@ -432,7 +432,7 @@
     
     // NOTE: Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo', SDK 16.6+) is valid only
     // during/after ScheduledFrameCompleted. DLABDevice does not expose it on DLABFrameMetadata; use
-    // DLABDevice.outputFrameCompletionHandler to receive BMDOutputFrameCompletionResult and outputRTPTimestamp
+    // DLABDevice.outputFrameCompletionHandler to receive DLABOutputFrameCompletionResult and outputRTPTimestamp
     // after ScheduledFrameCompleted.
     _inputRTPTimestamp = -1;
     

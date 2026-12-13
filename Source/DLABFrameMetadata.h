@@ -104,7 +104,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// @discussion For input: Readonly. -1 if not available.
 /// Output RTP timestamp (bmdDeckLinkFrameMetadataOutputRTPTimestamp, 'rtpo') is not exposed on DLABFrameMetadata:
 /// it is valid only during/after ScheduledFrameCompleted. Use DLABDevice.outputFrameCompletionHandler
-/// to receive BMDOutputFrameCompletionResult and outputRTPTimestamp after ScheduledFrameCompleted.
+/// to receive DLABOutputFrameCompletionResult and outputRTPTimestamp after ScheduledFrameCompleted.
 @property (nonatomic, assign, readonly) int64_t inputRTPTimestamp;
 
 @end
